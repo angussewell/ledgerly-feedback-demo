@@ -1,0 +1,21 @@
+<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ledgerly • Transactions</title>
+<style>
+body{margin:0;background:#f3f6f5;color:#142e28;font:15px system-ui}header{background:#103c34;color:white;font-weight:700;font-size:23px;padding:20px}main{padding:20px}button{background:#11654b;color:white;font:600 16px system-ui;padding:12px 20px;border:0;border-radius:10px;float:right}h2{margin:24px 0 10px}section{margin:25px 0;background:white;border:1px solid #d8e5df;border-radius:15px;padding:16px}p{color:#557169}table{width:100%;font-size:14px;font-variant-numeric:tabular-nums}td,th{text-align:left;border-bottom:1px solid #eef2f0;padding:12px 0}td:last-child,th:last-child{text-align:right}small{float:right;color:#126549;font-weight:600}
+</style><header>◩ &nbsp;Ledgerly</header><main><button id="save">↓ Export</button><h2>Transactions</h2><p>All accounts · 842 transactions</p><section><small id="count"></small><strong>CSV preview</strong><p>transactions.csv</p><table><thead><tr><th>ID<th>Account<th>Amount</thead><tbody></tbody></table></section></main>
+<script type=module>
+import {exportCSV} from './export.mjs';
+const rows=Array.from({length:842},(_,i)=>[i+1,['Consulting','Supplies','Software','Travel'][i%4],(i%4===0?1:-1)*((i*3317)%24700+100)/100]);
+const csv=exportCSV(rows);
+const lines=csv.split('\n');
+document.querySelector('#count').textContent=lines.length+' rows';
+for(const line of lines.slice(-18)){
+ const tr=document.querySelector('tbody').insertRow();
+ line.split(',').forEach((value,i)=>tr.insertCell().textContent=i===2?'$'+Number(value).toFixed(2):value);
+}
+document.querySelector('#save').onclick=()=>{
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+ link.download='transactions.csv';
+ link.click();
+};
+</script>
